@@ -20,9 +20,12 @@ def get_stock_data(ticker, start_date, end_date):
             st.warning(f"No data found for {ticker} between {start_date} and {end_date}")
             return pd.DataFrame()
         
-        # Use ffill() instead of deprecated fillna(method='ffill')
-        stock_data.ffill(inplace=True)
-        return stock_data[['Open', 'High', 'Low', 'Close']]
+        # yfinance returns (field, ticker) column pairs even for one ticker;
+        # keep just the field names so new columns can be added normally.
+        if isinstance(stock_data.columns, pd.MultiIndex):
+            stock_data.columns = stock_data.columns.get_level_values(0)
+        stock_data = stock_data.ffill()
+        return stock_data[['Open', 'High', 'Low', 'Close']].copy()
     except Exception as e:
         st.error(f"Error fetching data for {ticker}: {str(e)}")
         return pd.DataFrame()
