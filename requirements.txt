@@ -4,4 +4,3 @@ yfinance
 numpy
 ta
 plotly
-Image
